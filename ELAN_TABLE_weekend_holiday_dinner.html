@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ÉLAN TABLE · Self Order</title>
+<style>
+:root{--bg:#f3f1ed;--ink:#171717;--muted:#777;--line:#e5e2dc;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);touch-action:manipulation}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+.app{width:100%;height:100%;display:flex;flex-direction:column}
+header{height:88px;flex:0 0 88px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
+.logo{font-family:Georgia,"Times New Roman",serif;font-size:34px;font-weight:700;letter-spacing:6px}
+.subtitle{font-size:10px;letter-spacing:3px;color:#aaa;margin-top:4px}
+main{width:min(1180px,100%);height:calc(100% - 88px);margin:auto;padding:18px 22px 22px;display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:0}
+.info,.order{background:var(--card);border-radius:24px;box-shadow:0 5px 18px #00000012;min-height:0}
+.info{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px}
+.kicker{font-size:19px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.title{font-size:31px;font-weight:900}
+.price{font-size:clamp(62px,8.5vw,94px);font-weight:950;letter-spacing:-4px;line-height:1;margin:22px 0 15px}
+.person-price{font-size:20px;font-weight:800}
+.child-price{font-size:19px;color:var(--muted);margin-top:10px}
+.badge{margin-top:18px;border:1px solid var(--line);border-radius:99px;padding:8px 17px;font-size:14px;color:#666}
+.order{padding:24px;display:flex;flex-direction:column}
+.order-title{font-size:28px;font-weight:900;margin-bottom:5px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:19px 0;border-bottom:1px solid var(--line)}
+.name{font-size:22px;font-weight:850}
+.unit{font-size:14px;color:var(--muted);margin-top:4px}
+.counter{display:flex;align-items:center;gap:12px}
+.counter button{width:52px;height:52px;border:0;border-radius:14px;background:#eee;font-size:28px;font-weight:900}
+.counter button:active{transform:scale(.94)}
+.count{width:34px;text-align:center;font-size:24px;font-weight:900}
+.total{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:900;padding:22px 0 13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action{border:0;border-radius:14px;padding:17px 10px;font-size:20px;font-weight:900}
+.primary{background:var(--ink);color:#fff}
+.secondary{background:#eee;color:var(--ink)}
+.action:active{transform:scale(.98)}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.show{display:flex}
+.receipt{width:min(500px,100%);background:#fff;border-radius:24px;padding:28px;text-align:center;box-shadow:0 10px 40px #0005}
+.check{font-size:46px}
+.receipt h2{font-size:30px;margin:8px 0}
+.receipt-period{color:#777;margin-bottom:18px}
+.line{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee;text-align:left}
+.receipt-total{display:flex;justify-content:space-between;font-size:25px;font-weight:900;padding:20px 0}
+.close{width:100%;border:0;border-radius:14px;padding:17px;background:#171717;color:#fff;font-size:19px;font-weight:900}
+@media(max-width:800px){
+ html,body{overflow:auto}.app{min-height:100%}header{height:auto;min-height:78px;flex-basis:auto}
+ main{height:auto;grid-template-columns:1fr;padding:14px}.info{min-height:330px}.order{min-height:390px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div>
+    <div class="logo">ÉLAN TABLE</div>
+    <div class="subtitle">PREMIUM FAMILY BUFFET · SELF ORDER</div>
+  </div>
+</header>
+
+<main>
+<section class="info">
+  <div class="kicker">오늘의 이용요금</div>
+  <div class="title">주말 · 공휴일 디너</div>
+  <div class="price">28,900원</div>
+  <div class="person-price">성인 1인</div>
+  <div class="child-price">소아 1인 · 20,200원</div>
+  <div class="badge">소아 요금 = 성인 요금의 70% · 100원 단위 적용</div>
+</section>
+
+<section class="order">
+  <div class="order-title">주문 인원</div>
+
+  <div class="row">
+    <div>
+      <div class="name">성인</div>
+      <div class="unit">1인 28,900원</div>
+    </div>
+    <div class="counter">
+      <button type="button" id="adultMinus" aria-label="성인 1명 줄이기">−</button>
+      <div class="count" id="adultCount">0</div>
+      <button type="button" id="adultPlus" aria-label="성인 1명 추가">+</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="name">소아</div>
+      <div class="unit">1인 20,200원</div>
+    </div>
+    <div class="counter">
+      <button type="button" id="childMinus" aria-label="소아 1명 줄이기">−</button>
+      <div class="count" id="childCount">0</div>
+      <button type="button" id="childPlus" aria-label="소아 1명 추가">+</button>
+    </div>
+  </div>
+
+  <div class="total">
+    <span>합계</span><span id="total">0원</span>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="action secondary" id="reset">초기화</button>
+    <button type="button" class="action primary" id="order">주문하기</button>
+  </div>
+</section>
+</main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="receipt">
+    <div class="check">✓</div>
+    <h2>주문 완료</h2>
+    <div class="receipt-period">주말 · 공휴일 디너</div>
+    <div class="line"><span>성인 × <span id="rAdult">0</span></span><b id="rAdultPrice">0원</b></div>
+    <div class="line"><span>소아 × <span id="rChild">0</span></span><b id="rChildPrice">0원</b></div>
+    <div class="receipt-total"><span>총 금액</span><span id="rTotal">0원</span></div>
+    <button type="button" class="close" id="close">확인</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const ADULT=28900, CHILD=20200;
+  let adult=0, child=0;
+
+  const $=id=>document.getElementById(id);
+  const money=n=>n.toLocaleString("ko-KR")+"원";
+
+  function update(){
+    $("adultCount").textContent=adult;
+    $("childCount").textContent=child;
+    $("total").textContent=money(adult*ADULT+child*CHILD);
+  }
+
+  $("adultPlus").addEventListener("click",()=>{adult++;update()});
+  $("adultMinus").addEventListener("click",()=>{if(adult>0)adult--;update()});
+  $("childPlus").addEventListener("click",()=>{child++;update()});
+  $("childMinus").addEventListener("click",()=>{if(child>0)child--;update()});
+
+  $("reset").addEventListener("click",()=>{
+    adult=0;child=0;update();
+  });
+
+  $("order").addEventListener("click",()=>{
+    if(adult+child===0){
+      alert("성인 또는 소아 인원을 선택해주세요.");
+      return;
+    }
+    $("rAdult").textContent=adult;
+    $("rChild").textContent=child;
+    $("rAdultPrice").textContent=money(adult*ADULT);
+    $("rChildPrice").textContent=money(child*CHILD);
+    $("rTotal").textContent=money(adult*ADULT+child*CHILD);
+    $("modal").classList.add("show");
+  });
+
+  $("close").addEventListener("click",()=>{
+    $("modal").classList.remove("show");
+    adult=0;child=0;update();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
